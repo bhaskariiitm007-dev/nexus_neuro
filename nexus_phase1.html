@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS — Phase 1 (Fixed)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F6F5F1;color:#1A1A1A;font-size:14px;min-height:100vh}
+.shell{max-width:520px;margin:0 auto;background:#F6F5F1}
+.hdr{background:#fff;border-bottom:1px solid #E8E4DC;padding:.7rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.logo{font-size:13px;font-weight:700;letter-spacing:.08em}
+.logo-sub{color:#9CA3AF;font-weight:400;font-size:10px;margin-left:5px;font-family:monospace}
+.hbadge{font-size:9px;font-family:monospace;padding:2px 8px;border-radius:20px;background:#DCFCE7;color:#14532D;border:1px solid #BBF7D0}
+.body{padding:1rem 1.25rem 5rem}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E8E4DC;display:flex;max-width:520px;margin:0 auto;z-index:20}
+.nb{flex:1;padding:.6rem .25rem .45rem;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;color:#9CA3AF;font-size:9px;font-family:inherit;transition:color .12s}
+.nb.act{color:#1A1A1A;font-weight:600}
+.ni{font-size:17px;line-height:1}
+.card{background:#fff;border:1px solid #E8E4DC;border-radius:12px;padding:1rem 1.125rem;margin-bottom:.75rem}
+.csm{padding:.7rem 1rem;margin-bottom:.5rem}
+.sec{font-size:9px;font-weight:700;letter-spacing:.1em;color:#9CA3AF;text-transform:uppercase;margin-bottom:.6rem}
+/* Domain grid */
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem}
+.dc{background:#fff;border:1px solid #E8E4DC;border-radius:10px;padding:.7rem .875rem}
+.dn{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9CA3AF;margin-bottom:.2rem}
+.dlv{font-size:14px;font-weight:800;margin-bottom:.3rem}
+.xb{height:3px;background:#F3F4F6;border-radius:2px;overflow:hidden;margin-bottom:.25rem}
+.xf{height:100%;border-radius:2px;transition:width .8s ease}
+.xt{font-size:8px;font-family:monospace;color:#9CA3AF}
+/* Game rows */
+.grow{display:flex;align-items:center;gap:10px;padding:.7rem .875rem;background:#fff;border:1.5px solid #E8E4DC;border-radius:10px;margin-bottom:.45rem;cursor:pointer;transition:border-color .12s,background .12s;position:relative}
+.grow:hover{background:#FAFAF7;border-color:#D1CEC6}
+.grow.coach{border-color:#4F7CF6}
+.gi{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.gm{flex:1}.gn{font-size:13px;font-weight:700;margin-bottom:1px}
+.gsub{font-size:10px;color:#9CA3AF;line-height:1.4}
+.gr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.gtag{font-size:9px;font-family:monospace;padding:2px 7px;border-radius:20px;font-weight:500}
+.dpill{font-size:8px;font-family:monospace;padding:1px 6px;border-radius:8px;background:#F3F4F6;color:#6B7280;border:1px solid #E8E4DC}
+.cstar{position:absolute;top:-5px;right:-5px;font-size:12px}
+/* Diff bar */
+.dbar{display:flex;gap:2px}
+.ds{width:12px;height:3px;border-radius:2px;background:#E8E4DC}
+.dg{background:#10B981}.da{background:#F59E0B}.dr{background:#EF4444}
+/* Phase map */
+.phi{background:#fff;border:1px solid #E8E4DC;border-radius:10px;margin-bottom:.45rem;overflow:hidden}
+.phh{display:flex;align-items:center;gap:9px;padding:.7rem .875rem;cursor:pointer}
+.phn{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:monospace;flex-shrink:0}
+.pht{font-size:11px;font-weight:700;flex:1}
+.phsub{font-size:9px;color:#9CA3AF}
+.phc{font-size:11px;color:#9CA3AF;transition:transform .2s}
+.phc.o{transform:rotate(180deg)}
+.phb{display:none;padding:0 .875rem .7rem;border-top:1px solid #F3F4F6}
+.phb.o{display:block}
+.chip{display:inline-block;font-size:9px;background:#F9F9F7;border:1px solid #E8E4DC;border-radius:20px;padding:2px 7px;margin:3px 2px 0 0;color:#6B7280}
+/* Buttons */
+.btn{display:block;width:100%;padding:.825rem;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;transition:opacity .15s,transform .08s}
+.btn:active{transform:scale(.97)}
+.bp{background:#1A1A1A;color:#fff}.bp:hover{opacity:.85}
+.bs{background:transparent;color:#1A1A1A;border:1.5px solid #E8E4DC;margin-top:7px}.bs:hover{background:#F9F9F7}
+.bsm{display:inline-block!important;width:auto!important;padding:.45rem 1.25rem!important;font-size:11px!important}
+/* Game header */
+.gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.gttl{font-size:15px;font-weight:800}
+.gbadge{font-size:9px;font-family:monospace;padding:3px 9px;border-radius:20px;border:1px solid;font-weight:600}
+/* Dots */
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:.75rem}
+.dt{width:7px;height:7px;border-radius:50%;background:#E8E4DC}
+.dt-d{background:#1A1A1A}
+.dt-c{background:#6B6B6B;width:9px;height:9px;border:1.5px solid #1A1A1A}
+.ptxt{text-align:center;font-size:10px;color:#9CA3AF;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.875rem;font-family:monospace}
+/* Feedback */
+.fb{text-align:center;font-size:11px;font-family:monospace;min-height:18px;margin-top:.625rem;font-weight:600}
+.fb-ok{color:#059669}.fb-err{color:#DC2626}
+/* Adapt notif */
+.anotif{text-align:center;font-size:10px;font-family:monospace;padding:3px 12px;border-radius:20px;margin:0 auto .625rem;display:table}
+.an-up{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
+.an-dn{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}
+/* Hint card */
+.hcard{background:#FAFAF7;border:1px solid #E8E4DC;border-radius:10px;padding:.8rem .9rem;margin-bottom:.875rem;font-size:12px;color:#374151;line-height:1.8}
+.ctip{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:.6rem .875rem;margin-bottom:.75rem;font-size:11px;color:#1E40AF;line-height:1.6}
+/* Session intro */
+.sico{font-size:40px;text-align:center;margin-bottom:.5rem}
+.snm{font-size:19px;font-weight:800;text-align:center;margin-bottom:.375rem}
+.ssrc{text-align:center;margin-bottom:.875rem}
+.ssteps{display:flex;gap:6px;justify-content:center;margin-bottom:1rem}
+.sst{height:3px;width:46px;border-radius:2px;background:#E8E4DC}
+.sst-d{background:#1A1A1A}.sst-c{background:#6B6B6B}
+.mrow{display:flex;justify-content:center;gap:2rem;margin-bottom:1rem}
+.met{text-align:center}
+.metv{font-size:20px;font-weight:800;font-family:monospace}
+.metl{font-size:8px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.07em}
+/* Results */
+.rscore{text-align:center;font-size:46px;font-weight:800;margin:.875rem 0 .2rem}
+.rsub{text-align:center;font-size:9px;font-family:monospace;letter-spacing:.12em;color:#9CA3AF;text-transform:uppercase;margin-bottom:1rem}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:.625rem .75rem;background:#F9F9F7;border-radius:8px;margin-bottom:.45rem}
+.rxp{font-size:10px;font-family:monospace;padding:2px 10px;border-radius:20px;background:#EDE9FE;color:#5B21B6;border:1px solid #DDD6FE}
+.lvlup{text-align:center;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:.625rem;margin-top:.5rem;font-size:10px;font-family:monospace;color:#065F46;font-weight:700}
+
+/* ── GAME 1: Memory Matrix ── */
+.mgwrap{display:flex;justify-content:center;margin-bottom:.875rem}
+.mgrid{display:grid;grid-template-columns:repeat(4,58px);gap:6px}
+.mc{width:58px;height:58px;border-radius:9px;border:1.5px solid #E8E4DC;background:#fff;transition:background .1s,border-color .1s;cursor:pointer;user-select:none}
+.mc.idle{cursor:default}
+.mc.lit{background:#1A1A1A!important;border-color:#1A1A1A!important}
+.mc.sel{background:#DBEAFE;border-color:#93C5FD}
+.mc.hit{background:#D1FAE5!important;border-color:#059669!important}
+.mc.miss{border:2px dashed #DC2626!important;background:#FEF2F2!important}
+.mc.extra{background:#FEE2E2!important;border-color:#DC2626!important}
+
+/* ── GAME 2 & 3: N-Back ── */
+.symbox{width:114px;height:114px;background:#fff;border:1.5px solid #E8E4DC;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:50px;margin:0 auto 1rem;transition:background .15s}
+.symbox.flash{background:#F3F4F6}
+.nb2{display:flex;gap:10px;max-width:270px;margin:0 auto}
+.nbb{flex:1;padding:.825rem;border-radius:10px;border:1.5px solid #E8E4DC;background:#fff;font-size:13px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;transition:background .1s,border-color .1s}
+.nbb:hover:not([disabled]){background:#F9F9F7}
+.nbb[disabled]{opacity:.3;cursor:default}
+.nbb.bok{background:#D1FAE5!important;border-color:#059669!important;color:#065F46}
+.nbb.berr{background:#FEE2E2!important;border-color:#DC2626!important;color:#991B1B}
+.nbinfo{text-align:center;font-size:12px;color:#6B7280;margin-bottom:.875rem;font-family:monospace;min-height:20px}
+/* Overdrive bar */
+.ovbar-wrap{height:5px;background:#F3F4F6;border-radius:3px;overflow:hidden;margin:0 auto .875rem;max-width:270px}
+.ovbar{height:100%;background:#F59E0B;border-radius:3px}
+
+/* ── GAME 4: Tidal Treasures ── */
+.t-wrap{max-width:360px;margin:0 auto}
+.t-lbl{font-size:9px;font-family:monospace;letter-spacing:.07em;text-transform:uppercase;color:#9CA3AF;text-align:center;margin-bottom:.35rem}
+.t-shore{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:60px;background:#F0F9FF;border:1.5px dashed #BAE6FD;border-radius:12px;padding:.75rem;align-items:center;margin-bottom:.625rem}
+.t-shelf{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;min-height:46px;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:.5rem;align-items:center;margin-bottom:.625rem}
+.tem{font-size:28px;cursor:pointer;transition:opacity .1s,transform .1s;line-height:1;user-select:none}
+.tem:hover{transform:scale(1.12)}
+.tem.gone{opacity:.18;cursor:default;transform:none!important;pointer-events:none}
+.shem{font-size:22px}
+
+/* ── GAME 5: Pinball ── */
+.pb-wrap{display:flex;flex-direction:column;align-items:center}
+.pb-entry{display:flex;gap:5px;margin-bottom:3px}
+.pb-ec{width:54px;text-align:center;font-size:14px;font-family:monospace;font-weight:700;color:#4F7CF6;height:18px;line-height:18px}
+.pbgrid{display:grid;grid-template-columns:repeat(4,54px);gap:4px;margin-bottom:4px}
+.pbc{width:54px;height:46px;border:1.5px solid #E8E4DC;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;transition:background .15s}
+.pbc.pbl{background:#EDE9FE;border-color:#A78BFA;color:#5B21B6}
+.pbc.pbr{background:#FEF3C7;border-color:#FCD34D;color:#D97706}
+.pbc.pbpath{background:#DBEAFE;border-color:#93C5FD}
+.pb-exit{display:flex;gap:5px;margin-top:4px}
+.pbe{width:54px;padding:.5rem .25rem;border-radius:7px;border:1.5px solid #E8E4DC;background:#fff;font-size:11px;font-weight:700;cursor:pointer;text-align:center;font-family:monospace;transition:background .1s,border-color .1s}
+.pbe:hover:not([disabled]){background:#F9F9F7;border-color:#D1CEC6}
+.pbe[disabled]{opacity:.3;cursor:default}
+.pbe.pbok{background:#D1FAE5!important;border-color:#059669!important;color:#065F46}
+.pbe.pberr{background:#FEE2E2!important;border-color:#DC2626!important;color:#991B1B}
+.pb-stubar{height:4px;background:#E8E4DC;border-radius:2px;overflow:hidden;margin:.625rem auto .375rem;max-width:216px}
+.pb-stufill{height:100%;background:#4F7CF6;border-radius:2px}
+
+/* ── GAME 6: Face Name ── */
+.fn-pairs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:.75rem}
+.fn-pair{background:#fff;border:1.5px solid #E8E4DC;border-radius:12px;padding:.75rem .875rem;text-align:center;min-width:82px}
+.fn-face{font-size:32px;margin-bottom:.375rem}
+.fn-name{font-size:12px;font-weight:700}
+.fn-stubar{height:4px;background:#E8E4DC;border-radius:2px;overflow:hidden;margin:.75rem auto .375rem;max-width:216px}
+.fn-stufill{height:100%;background:#60A5FA;border-radius:2px}
+.fn-bigface{font-size:58px;text-align:center;margin:.875rem auto .75rem;line-height:1}
+.fn-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:280px;margin:0 auto}
+.fn-opt{padding:.75rem .5rem;border-radius:10px;border:1.5px solid #E8E4DC;background:#fff;font-size:13px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;transition:background .1s,border-color .1s}
+.fn-opt:hover:not([disabled]){background:#F9F9F7}
+.fn-opt[disabled]{cursor:default}
+.fn-opt.fnok{background:#D1FAE5!important;border-color:#059669!important;color:#065F46}
+.fn-opt.fnerr{background:#FEE2E2!important;border-color:#DC2626!important;color:#991B1B}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="hdr">
+  <div class="logo">◈ NEXUS<span class="logo-sub">Phase 1 — Fixed</span></div>
+  <span class="hbadge">● 6 Games Live</span>
+</div>
+<div class="body" id="root"></div>
+</div>
+<div class="bnav">
+  <button class="nb act" id="nb0" onclick="NAV('home',0)"><span class="ni">⌂</span>Home</button>
+  <button class="nb" id="nb1" onclick="NAV('phases',1)"><span class="ni">◫</span>Phases</button>
+  <button class="nb" id="nb2" onclick="NAV('play',2)"><span class="ni">▷</span>Play</button>
+</div>
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════════ */
+const SYM=['★','▲','●','◆','♠','♣','▮','✦','⬟','◀'];
+const EMOJIS=['🐚','🦀','🐠','🦞','🦑','🐙','⭐','🦈','🐟','🦭','🪸','🦐','🐡','🌊','🐬'];
+const FACES=[
+  {e:'👨',n:'Alex'},{e:'👩',n:'Sam'},{e:'🧔',n:'Jordan'},{e:'👱',n:'Taylor'},
+  {e:'🧑',n:'Morgan'},{e:'👦',n:'Casey'},{e:'👧',n:'Riley'},{e:'🧓',n:'Quinn'},
+  {e:'👮',n:'Avery'},{e:'👷',n:'Blake'},{e:'🧕',n:'Drew'},{e:'👴',n:'Logan'},
+];
+
+const GDEFS=[
+  {id:'matrix',   nm:'Memory Matrix',   ico:'◼',dom:'memory',clr:'#4F7CF6',rds:5,
+   desc:'Cells light up briefly on a grid — memorise the pattern, then tap those exact cells from memory.',
+   hint:'Watch carefully. After cells go dark, tap every cell you saw, then press Submit.'},
+  {id:'nback',    nm:'Memory Match',    ico:'◈',dom:'memory',clr:'#7C6FEB',rds:20,
+   desc:'A symbol appears each turn. Is it the same as the symbol shown 2 turns ago?',
+   hint:'Keep a mental note of the last 2 symbols. Press SAME or DIFFERENT after each new one appears.'},
+  {id:'overdrive',nm:'Match Overdrive', ico:'◆',dom:'memory',clr:'#F59E0B',rds:20,
+   desc:'Memory Match at speed — each symbol auto-advances. Answer before the bar runs out.',
+   hint:'The orange bar counts down the time you have. Answer before it empties or it counts as wrong.'},
+  {id:'tidal',    nm:'Tidal Treasures', ico:'◉',dom:'memory',clr:'#10B981',rds:5,
+   desc:'Emoji treasures wash ashore. Tap new ones to collect — but never tap one you already have.',
+   hint:'Your full collection is shown below. If you see it there — do NOT tap it again.'},
+  {id:'pinball',  nm:'Pinball Recall',  ico:'◎',dom:'memory',clr:'#F87171',rds:5,
+   desc:'Study where bumpers are placed on a grid, then predict which column the ball exits from.',
+   hint:'╲ deflects the ball left, ╱ deflects it right. Trace the path mentally when the bumpers hide.'},
+  {id:'facename', nm:"What's My Name?", ico:'◑',dom:'memory',clr:'#60A5FA',rds:5,
+   desc:'Study face-name pairs, then identify each face from four name choices.',
+   hint:'Pick one distinctive feature per face to link with the name. Speed matters less than accuracy.'},
+];
+
+const DP={
+  matrix:    d=>({cells:[3,4,5,5,6,7,8,9,10,12][d-1],  ms:[2500,2200,2000,1800,1600,1400,1300,1200,1100,900][d-1]}),
+  nback:     d=>({N:d<=5?2:3,    pool:[4,4,5,5,6,6,7,7,8,8][d-1]}),
+  overdrive: d=>({N:d<=4?2:3,    isi:[1500,1300,1200,1100,1000,900,800,750,700,600][d-1], pool:[5,5,6,6,7,7,8,8,9,10][d-1]}),
+  tidal:     d=>({items:[3,3,4,4,5,5,5,6,6,7][d-1],     rChance:[0,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5][d-1]}),
+  pinball:   d=>({bumpers:[2,2,3,3,4,4,5,5,6,6][d-1],   ms:[5000,4000,3500,3000,2500,2200,2000,1800,1600,1400][d-1], showPath:d<=4}),
+  facename:  d=>({pairs:[2,2,2,3,3,3,4,4,4,5][d-1],     ms:[8000,7000,6000,5000,4500,4000,3500,3000,2800,2500][d-1]}),
+};
+
+const PHASES=[
+  {n:1,app:'Lumosity',s:'live',c:'#4F7CF6',cat:'Memory — 6 Games',games:['Memory Matrix','Memory Match','Memory Match Overdrive','Tidal Treasures','Pinball Recall',"What's My Name?"]},
+  {n:2,app:'Lumosity',s:'soon',c:'#F59E0B',cat:'Speed + Attention — 8 Games',games:['Speed Match','Speed Match Overdrive','Highway Hazards','Speed Pack','Lost in Migration','Trouble Brewing','Star Search','Feel the Beat']},
+  {n:3,app:'Lumosity',s:'planned',c:'#7C6FEB',cat:'Flexibility + Problem Solving',games:['Brain Shift','Brain Shift Overdrive','Disillusion','Color Match','Pet Detective','Masterpiece','Fuse Clues','Pirate Passage']},
+  {n:4,app:'Lumosity',s:'planned',c:'#10B981',cat:'Word + Math',games:['Word Bubbles','Word Snatchers',"Editor's Choice",'Taking Root','Top That','Chalkboard Challenge','Magic Chance','Raindrops']},
+  {n:5,app:'Impulse',s:'planned',c:'#4F7CF6',cat:'Memory + Attention',games:['Flip Cards','Number Sequence Memory','Image Recall','N-Back Memory','Word List Recall','Stroop Challenge','Go/No-Go','Flanker Task','Attention Spotlight']},
+  {n:6,app:'Impulse',s:'planned',c:'#F59E0B',cat:'Speed + Language + Math',games:['Fast Math','Number Crunch','Rapid Sort','Word Scramble','Word Search','Vocabulary Quiz','Mental Arithmetic','Blocks Puzzle']},
+  {n:7,app:'Impulse',s:'planned',c:'#7C6FEB',cat:'Inhibition + Emotion + WM',games:['Stop Signal','Dual N-Back','Emotion Recognition','IQ Assessment','EQ Test','Personality Test','Sequence of Letters','Grid Sequence','Number Runner']},
+  {n:8,app:'NeuroNation',s:'planned',c:'#60A5FA',cat:'WM + Concentration + Speed',games:['Dual N-Back','Picture Order','Find the Pair','Symbol Shift','Color Code','Ordered','Reaction Plus','Speed Count','Rapid Categorisation']},
+  {n:9,app:'NeuroNation',s:'planned',c:'#10B981',cat:'Speed + Logic + Language',games:['Letter Rain','Positions','Number Sequences','Memorize This','Number Distance','Verbal Memory','Word Fragments','Breathing Exercise','Relaxation']},
+  {n:10,app:'Peak',s:'planned',c:'#F87171',cat:'Memory + Attention',games:['Wizard','Recall','Memoflow','Pairs','Numbers','Face It','Highway Hazards','Peripheral','Focus']},
+  {n:11,app:'Peak',s:'planned',c:'#4F7CF6',cat:'Attention + Problem Solving',games:['Blink','Eye Spy','Blocks','Recount','Plan B','Trisect','Follow My Lead','Rotate','Switch']},
+  {n:12,app:'Peak',s:'planned',c:'#F59E0B',cat:'Agility + Language + Math',games:['Colorblind','Meld','Flip','Wordfit','Anagram','Alphabrain','Lingo','Cashier','Arithmetik','Fractions']},
+  {n:13,app:'Peak + Elevate',s:'planned',c:'#7C6FEB',cat:'Coordination + Emotion + Writing I',games:['Tap Tap','Drums','Emotional Intelligence','Picasso','Brevity','Commas','Punctuation','Syntax','Detail']},
+  {n:14,app:'Elevate',s:'planned',c:'#10B981',cat:'Writing II',games:['Spelling','Expression','Diction','Eloquence','Inversion','Word Swap','Clarity','Wordbend']},
+  {n:15,app:'Elevate',s:'planned',c:'#F87171',cat:'Speaking + Reading I',games:['Precision','Synonyms','Converse','Pronunciation','Agility','Comprehension','Connotation','Context','Association']},
+  {n:16,app:'Elevate',s:'planned',c:'#60A5FA',cat:'Reading II + Math I',games:['Extraction','Refinement','Processing','Averages','Conversion','Discounting','Division','Equivalence','Estimation','Measuring']},
+  {n:17,app:'Elevate',s:'planned',c:'#4F7CF6',cat:'Math II + Memory',games:['Percentages','Proportion','Purchasing','Subtraction','Tipping','Attention','Name Recall','Retention','Sequencing','Synthesis']},
+  {n:18,app:'Monument Valley 1',s:'planned',c:'#A78BFA',cat:'MV1 — 11 Spatial Chapters',games:['Ch.I The Descent','Ch.II The Garden','Ch.III The Tower','Ch.IV The Lake','Ch.V The Temple','Ch.VI The Labyrinth','Ch.VII The Rookery','Ch.VIII The Box','Ch.IX The Observatory','Ch.X The Fractal',"Ida's Dream"]},
+  {n:19,app:'Monument Valley 2',s:'planned',c:'#818CF8',cat:'MV2 — 12 Spatial Chapters',games:['Ch.1 The Ruins','Ch.2 The Forest','Ch.3 The Sea','Ch.4 The Pillars','Ch.5 The Windmill','Ch.6 The Storm','Ch.7 The Temple','Ch.8 Forest (Child)','Ch.9 The City','Ch.10 The Ceremony','Ch.11 Storybook','Sacred Geometry']},
+  {n:20,app:'The Room',s:'planned',c:'#6B7280',cat:'The Room Trilogy — 18 Chapters',games:['Prologue','Ch.1 The Safe','Ch.2 The Box','Ch.3 The Carriage','Ch.4 The Clock','Ch.5 The Vault','TR2: Summons','TR2: Ship','TR2: Study','TR2: Prison','TR2: Ceremony','TR3: Train','The Gallery','The Forge','Clock Tower','The Observatory','The Dark Room','The Epilogue']},
+];
+
+const TIPS={
+  matrix:'Memory Matrix trains your visuospatial sketchpad — the core spatial WM system.',
+  nback:'The 2-back paradigm is one of the most studied working memory tasks in cognitive science.',
+  overdrive:'Adds time pressure to N-back, building both accuracy and encoding speed simultaneously.',
+  tidal:'Tidal Treasures builds recognition memory — spotting what\'s new in a growing set.',
+  pinball:'Combines mental simulation with spatial working memory — trains the hippocampal loop.',
+  facename:'Face-name binding targets the most common real-world memory complaint people report.',
+};
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let S={
+  nav:'home',
+  doms:{
+    memory:    {n:'Memory',    c:'#4F7CF6',xp:240,lv:2,need:400},
+    thinking:  {n:'Thinking',  c:'#7C6FEB',xp:180,lv:1,need:300},
+    speed:     {n:'Speed',     c:'#F59E0B',xp:90, lv:1,need:300},
+    learning:  {n:'Learning',  c:'#10B981',xp:310,lv:2,need:500},
+    creativity:{n:'Creativity',c:'#F87171',xp:60, lv:1,need:300},
+    imagin:    {n:'Imagin.',   c:'#60A5FA',xp:420,lv:3,need:600},
+  },
+  diff:  {matrix:3,nback:3,overdrive:3,tidal:3,pinball:3,facename:3},
+  strk:  {matrix:{c:0,m:0},nback:{c:0,m:0},overdrive:{c:0,m:0},tidal:{c:0,m:0},pinball:{c:0,m:0},facename:{c:0,m:0}},
+  perf:  {matrix:[],nback:[],overdrive:[],tidal:[],pinball:[],facename:[]},
+  aMsg:  null,
+  sess:  {picked:[],idx:0,results:[],newLv:null},
+  g:     null,
+  openPh:{},
+  timers:[],
+};
+
+/* ═══════════════════════════════════════════
+   TIMER UTILITIES
+═══════════════════════════════════════════ */
+function clrTimers(){S.timers.forEach(clearTimeout);S.timers=[];}
+function T(fn,ms){const t=setTimeout(fn,ms);S.timers.push(t);return t;}
+
+/* ═══════════════════════════════════════════
+   ADAPTIVE ENGINE
+   +1 after 3 consecutive correct (max D10)
+   −1 after 2 consecutive wrong   (min D1)
+═══════════════════════════════════════════ */
+function adapt(id,ok){
+  const s=S.strk[id];
+  if(ok){s.c++;s.m=0;if(s.c>=3){S.diff[id]=Math.min(10,S.diff[id]+1);s.c=0;S.aMsg={t:'up',txt:'↑ Difficulty increased — great work!'};}}
+  else{s.m++;s.c=0;if(s.m>=2){S.diff[id]=Math.max(1,S.diff[id]-1);s.m=0;S.aMsg={t:'dn',txt:'↓ Difficulty eased — keep building'};}}
+}
+
+/* ═══════════════════════════════════════════
+   COACH — picks 3 weakest games by avg accuracy
+═══════════════════════════════════════════ */
+function coachPick(){
+  const avg=id=>{const h=S.perf[id];return h.length?h.slice(-5).reduce((a,b)=>a+b,0)/Math.min(h.length,5):0.5;};
+  return['matrix','nback','tidal','overdrive','pinball','facename'].sort((a,b)=>avg(a)-avg(b)).slice(0,3);
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function dBar(id){
+  const d=S.diff[id];
+  return`<div class="dbar">${Array.from({length:10},(_,i)=>{let c='ds';if(i<d)c+=i<3?' dg':i<7?' da':' dr';return`<div class="${c}"></div>`;}).join('')}</div>`;
+}
+function dots(curr,total){
+  return`<div class="dots">${Array.from({length:Math.min(total,20)},(_,i)=>`<div class="dt ${i<curr?'dt-d':i===curr?'dt-c':''}"></div>`).join('')}</div>`;
+}
+function mkPat(n,total=16){const p=[];while(p.length<n){const c=Math.floor(Math.random()*total);if(!p.includes(c))p.push(c);}return p;}
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+function randSymbol(pool){return SYM[Math.floor(Math.random()*pool)];}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function NAV(s,idx){
+  clrTimers();S.nav=s;S.g=null;S.aMsg=null;
+  document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('act',i===idx));
+  R();
+}
+
+/* ═══════════════════════════════════════════
+   RENDER DISPATCHER
+═══════════════════════════════════════════ */
+function R(){
+  const screens={home:rHome,phases:rPhases,play:rPlay,intro:rIntro,game:rGame,results:rResults};
+  document.getElementById('root').innerHTML=(screens[S.nav]||rHome)();
+}
+
+/* ═══════════════════════════════════════════
+   SHARED GAME HEADER
+═══════════════════════════════════════════ */
+function gHdr(gd){
+  const d=S.diff[gd.id];
+  const am=S.aMsg?`<div class="anotif ${S.aMsg.t==='up'?'an-up':'an-dn'}" style="margin-bottom:.5rem">${S.aMsg.txt}</div>`:'';
+  return`${am}<div class="gh"><span class="gttl">${gd.nm}</span><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="gbadge" style="color:${gd.clr};border-color:${gd.clr}50">MEMORY</span><div style="display:flex;align-items:center;gap:4px;font-size:9px;color:#9CA3AF;font-family:monospace">D${d} ${dBar(gd.id).replace('class="dbar"','class="dbar" style="display:inline-flex"')}</div></div></div>`;
+}
+
+/* ═══════════════════════════════════════════
+   XP + END GAME
+═══════════════════════════════════════════ */
+function endGame(id,score,maxRounds){
+  clrTimers();
+  S.perf[id].push(score/maxRounds);if(S.perf[id].length>10)S.perf[id].shift();
+  const xp=score*(maxRounds<=5?30:10)+(score===maxRounds?50:0);
+  const d=S.doms.memory;d.xp+=xp;
+  if(d.xp>=d.need){d.lv++;d.xp-=d.need;d.need=Math.round(d.need*1.4);S.sess.newLv={n:d.n,lv:d.lv};}
+  S.sess.results.push({id,score,xp,maxRounds});
+  S.sess.idx++;
+  if(S.sess.idx<S.sess.picked.length){S.nav='intro';S.g=null;R();}
+  else{S.nav='results';S.g=null;R();}
+}
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+function rHome(){
+  const dc=Object.values(S.doms).map(d=>{const p=Math.min(Math.round(d.xp/d.need*100),100);return`<div class="dc"><div class="dn">${d.n}</div><div class="dlv" style="color:${d.c}">Lv ${d.lv}</div><div class="xb"><div class="xf" style="width:${p}%;background:${d.c}"></div></div><div class="xt">${d.xp}/${d.need} xp</div></div>`;}).join('');
+  const picked=coachPick();
+  const rows=GDEFS.map(gd=>{const isC=picked.includes(gd.id);return`<div class="grow ${isC?'coach':''}" onclick="singleGame('${gd.id}')">${isC?'<span class="cstar">⬡</span>':''}<div class="gi" style="background:${gd.clr}18;color:${gd.clr}">${gd.ico}</div><div class="gm"><div class="gn">${gd.nm}</div><div class="gsub">${gd.desc.slice(0,52)}…</div></div><div class="gr"><span class="gtag" style="background:${gd.clr}12;color:${gd.clr};border:1px solid ${gd.clr}25">Lumosity</span><span class="dpill">D${S.diff[gd.id]}/10</span></div></div>`;}).join('');
+  return`<div class="sec">Cognitive Domains</div><div class="dgrid">${dc}</div><div class="sec">Phase 1 · 6 Games · ⬡ = Coach Pick</div><div class="ctip"><strong>Coach selects 3 games</strong> based on your weakest recent accuracy. Blue = today's picks. Tap any game to play solo.</div>${rows}<button class="btn bp" style="margin-top:.375rem" onclick="beginCoachSess()">▷ Start Coached Session (3 Games)</button>`;
+}
+
+/* ═══════════════════════════════════════════
+   PLAY SCREEN
+═══════════════════════════════════════════ */
+function rPlay(){
+  const picked=coachPick();
+  const rows=GDEFS.filter(g=>picked.includes(g.id)).map(gd=>`<div class="grow coach" onclick="singleGame('${gd.id}')"><div class="gi" style="background:${gd.clr}18;color:${gd.clr}">${gd.ico}</div><div class="gm"><div class="gn">${gd.nm}</div><div class="gsub">${gd.desc.slice(0,55)}…</div></div><div class="gr">${dBar(gd.id)}<span class="dpill">D${S.diff[gd.id]}/10</span></div></div>`).join('');
+  return`<div class="sec">Today's 3 Coach-Selected Games</div><div class="ctip">Difficulty: 3 correct → harder · 2 wrong → easier. Resets each session.</div>${rows}<button class="btn bp" onclick="beginCoachSess()">▷ Begin Now</button>`;
+}
+function beginCoachSess(){S.sess={picked:coachPick(),idx:0,results:[],newLv:null};S.nav='intro';R();}
+function singleGame(id){S.sess={picked:[id],idx:0,results:[],newLv:null};S.nav='intro';R();}
+
+/* ═══════════════════════════════════════════
+   PHASES SCREEN
+═══════════════════════════════════════════ */
+function rPhases(){
+  const total=PHASES.reduce((a,p)=>a+p.games.length,0);
+  const stats=`<div class="card csm" style="margin-bottom:.625rem"><div style="display:flex;justify-content:space-around;text-align:center"><div><div style="font-size:16px;font-weight:800">20</div><div style="font-size:8px;color:#9CA3AF;text-transform:uppercase">Phases</div></div><div><div style="font-size:16px;font-weight:800">${total}</div><div style="font-size:8px;color:#9CA3AF;text-transform:uppercase">Games</div></div><div><div style="font-size:16px;font-weight:800">7</div><div style="font-size:8px;color:#9CA3AF;text-transform:uppercase">Apps</div></div><div><div style="font-size:16px;font-weight:800;color:#059669">1</div><div style="font-size:8px;color:#9CA3AF;text-transform:uppercase">Live</div></div></div></div>`;
+  const items=PHASES.map(ph=>{const open=S.openPh[ph.n];const icon=ph.s==='live'?'🟢':ph.s==='soon'?'🟡':'⚪';return`<div class="phi"><div class="phh" onclick="tph(${ph.n})"><div class="phn" style="background:${ph.c}18;color:${ph.c}">${ph.n}</div><div style="flex:1"><div class="pht">${icon} ${ph.cat}</div><div class="phsub">${ph.app}</div></div><div style="font-size:9px;font-family:monospace;color:#9CA3AF;margin-right:6px">${ph.games.length}</div><div class="phc ${open?'o':''}">▾</div></div><div class="phb ${open?'o':''}">${ph.games.map(g=>`<span class="chip">${g}</span>`).join('')}</div></div>`;}).join('');
+  return`<div class="sec">20-Phase Roadmap · ${total} Total Games</div>${stats}${items}`;
+}
+function tph(n){S.openPh[n]=!S.openPh[n];R();}
+
+/* ═══════════════════════════════════════════
+   SESSION INTRO SCREEN
+═══════════════════════════════════════════ */
+function rIntro(){
+  const id=S.sess.picked[S.sess.idx];
+  if(!id){S.nav='results';R();return'';}
+  const gd=GDEFS.find(g=>g.id===id);
+  const d=S.diff[id];
+  const steps=S.sess.picked.map((_,i)=>`<div class="sst ${i<S.sess.idx?'sst-d':i===S.sess.idx?'sst-c':''}"></div>`).join('');
+  const am=S.aMsg?`<div class="anotif ${S.aMsg.t==='up'?'an-up':'an-dn'}" style="margin-bottom:.75rem">${S.aMsg.txt}</div>`:'';
+  return`${am}<div class="ssteps">${steps}</div><div class="sico">${gd.ico}</div><div class="snm">${gd.nm}</div><div class="ssrc"><span class="gtag" style="background:${gd.clr}12;color:${gd.clr};border:1px solid ${gd.clr}25">Lumosity · Memory · D${d}/10</span></div><p style="font-size:12px;color:#6B7280;text-align:center;margin:.5rem auto .875rem;max-width:290px;line-height:1.75">${gd.desc}</p><div class="hcard"><strong>How to play:</strong> ${gd.hint}</div><div class="mrow"><div class="met"><div class="metv">${gd.rds}</div><div class="metl">Rounds</div></div><div class="met"><div class="metv">D${d}/10</div><div class="metl">Level</div></div><div class="met"><div class="metv">+${gd.rds<=5?gd.rds*30+50:gd.rds*10+50}</div><div class="metl">Max XP</div></div></div><div class="ctip" style="font-size:10px">${TIPS[id]}</div><button class="btn bp" onclick="launchGame('${id}')">Start ${gd.nm} →</button><button class="btn bs" onclick="NAV('home',0)">← Back</button>`;
+}
+
+/* ═══════════════════════════════════════════
+   RESULTS SCREEN
+═══════════════════════════════════════════ */
+function rResults(){
+  let tot=0;
+  const rows=S.sess.results.map(r=>{const gd=GDEFS.find(g=>g.id===r.id);tot+=r.xp;return`<div class="rrow"><div><div style="font-size:13px;font-weight:700;color:${gd.clr};margin-bottom:2px">${gd.ico} ${gd.nm}</div><div style="font-size:9px;color:#9CA3AF;font-family:monospace">${r.score}/${r.maxRounds} correct · +${r.xp} XP · D${S.diff[r.id]}/10</div></div><span class="rxp">+${r.xp} XP</span></div>`;}).join('');
+  const lv=S.sess.newLv?`<div class="lvlup">◆ LEVEL UP! ${S.sess.newLv.n} → Level ${S.sess.newLv.lv}</div>`:'';
+  const msg=tot>=200?'Outstanding!':tot>=100?'Solid session.':'Keep training daily!';
+  return`<div class="rscore">+${tot}</div><div class="rsub">Total XP · ${msg}</div><div class="sec">Breakdown</div>${rows}${lv}<div class="card csm" style="margin-top:.625rem;text-align:center"><div style="font-size:9px;font-family:monospace;color:#9CA3AF">ADAPTIVE: 3 correct → D+1 · 2 wrong → D−1</div></div><button class="btn bp" style="margin-top:.875rem" onclick="NAV('home',0)">Return Home →</button>`;
+}
+
+/* ═══════════════════════════════════════════
+   GAME LAUNCHER
+   KEY FIX: No afterR() calls. Each game init
+   fires exactly once from T() here.
+═══════════════════════════════════════════ */
+function launchGame(id){
+  clrTimers();S.aMsg=null;
+  S.nav='game';
+  const p=DP[id](S.diff[id]);
+
+  if(id==='matrix'){
+    S.g={id,round:0,score:0,pattern:[],selected:[],phase:'idle',lit:false,fbOk:null};
+    R(); T(()=>matrixNextRound(),150);
+
+  }else if(id==='nback'){
+    // symbols[i] = symbol shown on trial i
+    S.g={id,trial:0,score:0,symbols:[],N:p.N,pool:p.pool,phase:'show',fbOk:null,fbMsg:'',lastAns:null};
+    R(); T(()=>nbNextTrial(),200);
+
+  }else if(id==='overdrive'){
+    S.g={id,trial:0,score:0,symbols:[],N:p.N,pool:p.pool,isi:p.isi,gen:0,phase:'show',answered:false,fbOk:null,fbMsg:'',lastAns:null};
+    R(); T(()=>ovNextTrial(),200);
+
+  }else if(id==='tidal'){
+    S.g={id,wave:0,score:0,waveItems:[],collected:[],pool:shuffle(EMOJIS),phase:'play',fb:null};
+    R(); T(()=>tidalNextWave(),200);
+
+  }else if(id==='pinball'){
+    S.g={id,round:0,score:0,bumpers:[],startCol:0,gen:0,phase:'study',userCol:null,fbOk:null};
+    R(); T(()=>pbNextRound(),150);
+
+  }else if(id==='facename'){
+    S.g={id,round:0,score:0,pairs:[],opts:[],testIdx:0,gen:0,phase:'study',answered:null,lastPick:null};
+    R(); T(()=>fnNextRound(),150);
+  }
+}
+
+function rGame(){
+  if(!S.g)return'';
+  const fn={matrix:rMatrix,nback:rNBack,overdrive:rOverdrive,tidal:rTidal,pinball:rPinball,facename:rFaceName};
+  return(fn[S.g.id]||rHome)();
+}
+
+/* ═══════════════════════════════════════════
+   GAME 1 — MEMORY MATRIX
+   Fix: lit cells are state-driven, no DOM
+   manipulation after render.
+═══════════════════════════════════════════ */
+function matrixNextRound(){
+  const g=S.g,p=DP.matrix(S.diff.matrix);
+  g.pattern=mkPat(p.cells);g.selected=[];g.fbOk=null;
+  g.phase='show';g.lit=true; // show lit cells in render
+  R();
+  T(()=>{g.lit=false;g.phase='recall';R();},p.ms); // hide, switch to recall
+}
+function rMatrix(){
+  const g=S.g,gd=GDEFS[0],cSz=58;
+  const cells=Array.from({length:16},(_,i)=>{
+    let c='mc';
+    if(g.phase==='show'&&g.lit&&g.pattern.includes(i))c+=' lit';
+    else if(g.phase==='recall'&&g.selected.includes(i))c+=' sel';
+    else if(g.phase==='fb'){if(g.pattern.includes(i)&&g.selected.includes(i))c+=' hit';else if(g.pattern.includes(i))c+=' miss';else if(g.selected.includes(i))c+=' extra';}
+    if(g.phase!=='recall')c+=' idle';
+    return`<div class="${c}" style="width:${cSz}px;height:${cSz}px" onclick="matTap(${i})"></div>`;
+  }).join('');
+  const label=g.phase==='show'?'MEMORISE THE PATTERN':g.phase==='recall'?`TAP WHAT YOU SAW (${g.selected.length} selected)`:g.fbOk?'✓ CORRECT':'✗ CELLS MISSED';
+  const fb=g.phase==='fb'?`<div class="fb ${g.fbOk?'fb-ok':'fb-err'}">${g.fbOk?'✓ Correct! +30 XP':'✗ Missed cells are shown in red'}</div>`:'<div class="fb"></div>';
+  return`${gHdr(gd)}${dots(g.round,5)}<div class="ptxt">${label} · Round ${g.round+1}/5</div><div class="mgwrap"><div class="mgrid">${cells}</div></div>${g.phase==='recall'?`<div style="text-align:center;margin-top:.75rem"><button class="btn bp bsm" onclick="matSubmit()">Submit ✓</button></div>`:''} ${fb}`;
+}
+function matTap(i){
+  if(!S.g||S.g.phase!=='recall')return;
+  const idx=S.g.selected.indexOf(i);
+  if(idx>-1)S.g.selected.splice(idx,1);else S.g.selected.push(i);
+  R();
+}
+function matSubmit(){
+  if(!S.g||S.g.phase!=='recall')return;
+  const g=S.g;
+  const ok=g.pattern.length===g.selected.length&&g.pattern.every(i=>g.selected.includes(i));
+  g.fbOk=ok;if(ok)g.score++;g.phase='fb';adapt('matrix',ok);R();
+  T(()=>{if(g.round<4){g.round++;matrixNextRound();}else endGame('matrix',g.score,5);},1900);
+}
+
+/* ═══════════════════════════════════════════
+   GAME 2 — MEMORY MATCH (Manual N-Back)
+   Fix: symbols[] array indexed by trial.
+   Build-up (trial < N) auto-advances every 1.5s.
+   Trial >= N: user must answer manually.
+═══════════════════════════════════════════ */
+function nbNextTrial(){
+  const g=S.g;
+  if(!g||g.id!=='nback')return;
+  if(g.trial>=20){endGame('nback',g.score,20);return;}
+  g.symbols.push(randSymbol(g.pool));
+  g.phase='show';g.fbOk=null;g.fbMsg='';g.lastAns=null;
+  R();
+  // During build-up, auto-advance after 1.5s so user just watches
+  if(g.trial<g.N){T(()=>{g.trial++;nbNextTrial();},1500);}
+}
+function rNBack(){
+  const g=S.g,gd=GDEFS[1];
+  const curr=g.symbols[g.trial]||'·';
+  const canAns=g.trial>=g.N&&g.fbOk===null;
+  const target=g.trial>=g.N?g.symbols[g.trial-g.N]:null;
+  const buildLeft=g.N-g.trial;
+  const info=g.trial<g.N
+    ?`<span style="color:#F59E0B">Watch… ${buildLeft} more symbol${buildLeft!==1?'s':''} before you start answering</span>`
+    :`Compare to ${g.N} back: <strong style="font-size:18px;color:#1A1A1A">${target}</strong>`;
+  const samCls=g.fbOk===true&&g.lastAns===true?'bok':g.fbOk===false&&g.lastAns===true?'berr':'';
+  const difCls=g.fbOk===false&&g.lastAns===false?'berr':'';
+  return`${gHdr(gd)}<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:.75rem;max-height:30px;overflow:hidden">${Array.from({length:20},(_,i)=>`<div class="dt ${i<g.trial?'dt-d':i===g.trial?'dt-c':''}"></div>`).join('')}</div><div class="ptxt">Trial ${g.trial+1} of 20 · ${g.N}-Back</div><div class="symbox">${curr}</div><div class="nbinfo">${info}</div><div class="nb2"><button class="nbb ${samCls}" ${!canAns?'disabled':''} onclick="nbAnswer(true)">SAME</button><button class="nbb ${difCls}" ${!canAns?'disabled':''} onclick="nbAnswer(false)">DIFFERENT</button></div><div class="fb ${g.fbOk===true?'fb-ok':g.fbOk===false?'fb-err':''}">${g.fbMsg}</div>`;
+}
+function nbAnswer(same){
+  const g=S.g;
+  if(!g||g.trial<g.N||g.fbOk!==null)return;
+  const curr=g.symbols[g.trial];
+  const prev=g.symbols[g.trial-g.N];
+  const match=curr===prev;
+  const ok=(same&&match)||(!same&&!match);
+  g.fbOk=ok;g.lastAns=same;
+  g.fbMsg=ok?`✓ Correct! +10 XP`:`✗ They ${match?'matched':'were different'}`;
+  if(ok)g.score++;adapt('nback',ok);R();
+  T(()=>{g.trial++;nbNextTrial();},950);
+}
+
+/* ═══════════════════════════════════════════
+   GAME 3 — MATCH OVERDRIVE (Auto N-Back)
+   Fix: generation counter prevents stale
+   timer callbacks from affecting newer trials.
+   Orange bar animated via requestAnimationFrame.
+═══════════════════════════════════════════ */
+function ovNextTrial(){
+  const g=S.g;
+  if(!g||g.id!=='overdrive')return;
+  if(g.trial>=20){endGame('overdrive',g.score,20);return;}
+  const p=DP.overdrive(S.diff.overdrive);
+  const gen=++g.gen; // every trial gets a unique gen
+  g.symbols.push(randSymbol(p.pool));
+  g.answered=false;g.fbOk=null;g.fbMsg='';g.lastAns=null;g.phase='show';
+  R();
+  // Animate bar: reset to 100% then drain over ISI ms
+  requestAnimationFrame(()=>{
+    const el=document.getElementById('ov-bar');
+    if(!el)return;
+    el.style.transition='none';el.style.width='100%';
+    requestAnimationFrame(()=>{el.style.transition=`width ${p.isi}ms linear`;el.style.width='0%';});
+  });
+  // Auto-advance after ISI
+  T(()=>{
+    if(!S.g||S.g.gen!==gen)return; // stale — another trial started
+    if(!g.answered&&g.trial>=g.N){adapt('overdrive',false);g.fbOk=false;g.fbMsg='✗ Too slow!';R();T(()=>{if(!S.g||S.g.gen!==gen)return;g.trial++;ovNextTrial();},400);}
+    else{g.trial++;ovNextTrial();}
+  },p.isi);
+}
+function rOverdrive(){
+  const g=S.g,gd=GDEFS[2];
+  const p=DP.overdrive(S.diff.overdrive);
+  const curr=g.symbols[g.trial]||'·';
+  const canAns=g.trial>=g.N&&!g.answered&&g.fbOk===null;
+  const target=g.trial>=g.N?g.symbols[g.trial-g.N]:null;
+  const buildLeft=g.N-g.trial;
+  const info=g.trial<g.N
+    ?`<span style="color:#F59E0B">Watch… ${buildLeft} more to start</span>`
+    :`vs ${g.N} back: <strong style="font-size:18px;color:#1A1A1A">${target}</strong> — <span style="color:#F59E0B;font-weight:700">react fast!</span>`;
+  const samCls=g.fbOk===true&&g.lastAns===true?'bok':g.fbOk===false&&g.lastAns===true?'berr':'';
+  const difCls=g.fbOk===false&&g.lastAns===false?'berr':'';
+  return`${gHdr(gd)}<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:.5rem;max-height:30px;overflow:hidden">${Array.from({length:20},(_,i)=>`<div class="dt ${i<g.trial?'dt-d':i===g.trial?'dt-c':''}"></div>`).join('')}</div><div class="ptxt">AUTO-ADVANCE · Trial ${g.trial+1}/20</div><div class="ovbar-wrap"><div class="ovbar" id="ov-bar" style="width:100%"></div></div><div class="symbox">${curr}</div><div class="nbinfo">${info}</div><div class="nb2"><button class="nbb ${samCls}" ${!canAns?'disabled':''} onclick="ovAnswer(true)">SAME</button><button class="nbb ${difCls}" ${!canAns?'disabled':''} onclick="ovAnswer(false)">DIFFERENT</button></div><div class="fb ${g.fbOk===true?'fb-ok':g.fbOk===false?'fb-err':''}">${g.fbMsg||''}</div>`;
+}
+function ovAnswer(same){
+  const g=S.g;
+  if(!g||g.answered||g.trial<g.N||g.fbOk!==null)return;
+  g.answered=true;
+  const curr=g.symbols[g.trial];
+  const prev=g.symbols[g.trial-g.N];
+  const match=curr===prev;
+  const ok=(same&&match)||(!same&&!match);
+  g.fbOk=ok;g.lastAns=same;g.fbMsg=ok?'✓ +10 XP':`✗ They ${match?'matched':'differed'}`;
+  if(ok)g.score++;adapt('overdrive',ok);R();
+}
+
+/* ═══════════════════════════════════════════
+   GAME 4 — TIDAL TREASURES
+   Fix: clean wave generation from shuffled pool.
+   Duplicate detection checks emoji type, not key.
+═══════════════════════════════════════════ */
+function tidalNextWave(){
+  const g=S.g,p=DP.tidal(S.diff.tidal);
+  // Pick items not yet in collection
+  const fresh=EMOJIS.filter(e=>!g.collected.includes(e));
+  const picks=shuffle(fresh).slice(0,Math.min(p.items,fresh.length));
+  let wave=[...picks];
+  // Maybe inject a repeat trap
+  if(g.collected.length>0&&Math.random()<p.rChance){
+    const trap=g.collected[Math.floor(Math.random()*g.collected.length)];
+    wave.splice(Math.floor(Math.random()*(wave.length+1)),0,trap);
+  }
+  g.waveItems=wave.map(e=>({emoji:e,tapped:false}));
+  g.fb=null;R();
+}
+function rTidal(){
+  const g=S.g,gd=GDEFS[3];
+  const shore=g.waveItems.map((item,i)=>`<span class="tem ${item.tapped?'gone':''}" onclick="tidalTap(${i})">${item.emoji}</span>`).join('');
+  const shelf=g.collected.map(e=>`<span class="shem">${e}</span>`).join('');
+  const fb=g.fb?`<div class="fb ${g.fb==='ok'?'fb-ok':'fb-err'}">${g.fb==='ok'?'✓ New item added! +30 XP':'✗ Already in your collection!'}</div>`:'<div class="fb"></div>';
+  return`${gHdr(gd)}${dots(g.wave,5)}<div class="ptxt">TAP ONLY NEW ITEMS · Wave ${g.wave+1}/5</div><div class="t-wrap"><div class="t-lbl">Shore — tap new items ↓</div><div class="t-shore">${shore||'<span style="font-size:11px;color:#BAE6FD;font-family:monospace">Loading wave…</span>'}</div><div class="t-lbl">Your collection (${g.collected.length} types)</div><div class="t-shelf">${shelf||'<span style="font-size:11px;color:#BBF7D0;font-family:monospace">Nothing yet</span>'}</div>${fb}<div style="text-align:center;margin-top:.5rem"><button class="btn bp bsm" onclick="tidalNext()">Next Wave →</button></div></div>`;
+}
+function tidalTap(idx){
+  const g=S.g;
+  if(!g||g.fb)return; // debounce during brief feedback
+  const item=g.waveItems[idx];
+  if(!item||item.tapped)return;
+  if(g.collected.includes(item.emoji)){
+    g.fb='err';adapt('tidal',false);R();
+    T(()=>{g.fb=null;R();},950);
+  }else{
+    item.tapped=true;g.collected.push(item.emoji);g.score++;
+    g.fb='ok';adapt('tidal',true);R();
+    T(()=>{g.fb=null;R();},750);
+  }
+}
+function tidalNext(){
+  const g=S.g;
+  if(g.wave<4){g.wave++;tidalNextWave();}else endGame('tidal',g.score,5);
+}
+
+/* ═══════════════════════════════════════════
+   GAME 5 — PINBALL RECALL
+   Fix: generation counter ensures study timer
+   fires exactly once per round, even if R()
+   is called (it isn't during study, but safe).
+═══════════════════════════════════════════ */
+function mkBumpers(n){
+  const bs=[];
+  while(bs.length<n){const r=Math.floor(Math.random()*5),c=Math.floor(Math.random()*4);if(!bs.find(b=>b.r===r&&b.c===c))bs.push({r,c,t:Math.random()>.5?'L':'R'});}
+  return bs;
+}
+function calcPb(bumpers,start){
+  let col=start,dir=0;const path=[];
+  for(let r=0;r<5;r++){path.push({r,c:col});const b=bumpers.find(b=>b.r===r&&b.c===col);if(b)dir=b.t==='L'?-1:1;col=Math.max(0,Math.min(3,col+dir));}
+  return{path,exit:col};
+}
+function pbNextRound(){
+  const g=S.g,p=DP.pinball(S.diff.pinball);
+  const gen=++g.gen;
+  g.bumpers=mkBumpers(p.bumpers);
+  g.startCol=Math.floor(Math.random()*4);
+  g.userCol=null;g.fbOk=null;g.phase='study';
+  R();
+  // Animate study bar (one-shot per gen)
+  requestAnimationFrame(()=>{
+    const el=document.getElementById('pb-fill');
+    if(!el)return;
+    el.style.transition='none';el.style.width='100%';
+    requestAnimationFrame(()=>{el.style.transition=`width ${p.ms}ms linear`;el.style.width='0%';});
+  });
+  T(()=>{
+    if(!S.g||S.g.gen!==gen)return;
+    S.g.phase='recall';R();
+  },p.ms);
+}
+function rPinball(){
+  const g=S.g,gd=GDEFS[4],p=DP.pinball(S.diff.pinball);
+  const pb=calcPb(g.bumpers,g.startCol);
+  const showB=g.phase==='study'||g.phase==='fb';
+  const showPath=(g.phase==='study'&&p.showPath)||g.phase==='fb';
+  const entry=Array.from({length:4},(_,c)=>`<div class="pb-ec">${c===g.startCol?'↓':''}</div>`).join('');
+  let grid='';
+  for(let r=0;r<5;r++){for(let c=0;c<4;c++){
+    const b=g.bumpers.find(b=>b.r===r&&b.c===c);
+    const inP=pb.path.find(pp=>pp.r===r&&pp.c===c);
+    let cls='pbc',inner='';
+    if(b&&showB){cls+=b.t==='L'?' pbl':' pbr';inner=b.t==='L'?'╲':'╱';}
+    else if(showPath&&inP){cls+=' pbpath';}
+    grid+=`<div class="${cls}">${inner}</div>`;
+  }}
+  const exitBtns=Array.from({length:4},(_,c)=>{
+    let cls='pbe';
+    if(g.phase==='fb'){if(c===pb.exit)cls+=' pbok';else if(c===g.userCol)cls+=' pberr';}
+    return`<button class="${cls}" ${g.phase!=='recall'?'disabled':''} onclick="pbAnswer(${c})">Col ${c}</button>`;
+  }).join('');
+  const stuBar=g.phase==='study'?`<div class="pb-stubar"><div class="pb-stufill" id="pb-fill" style="width:100%"></div></div>`:'';
+  const fb=g.phase==='fb'?`<div class="fb ${g.fbOk?'fb-ok':'fb-err'}">${g.fbOk?'✓ Correct exit! +30 XP':`✗ Ball exited Col ${pb.exit}`}</div>`:'<div class="fb"></div>';
+  const label=g.phase==='study'?'MEMORISE THE BUMPERS':g.phase==='recall'?'PREDICT THE EXIT COLUMN':'RESULT';
+  return`${gHdr(gd)}${dots(g.round,5)}<div class="ptxt">${label} · Round ${g.round+1}/5</div><div class="pb-wrap"><div class="pb-entry">${entry}</div><div class="pbgrid">${grid}</div>${stuBar}<div class="pb-exit">${exitBtns}</div>${fb}</div>`;
+}
+function pbAnswer(col){
+  const g=S.g;if(!g||g.phase!=='recall')return;
+  const pb=calcPb(g.bumpers,g.startCol);
+  const ok=col===pb.exit;
+  g.userCol=col;g.fbOk=ok;if(ok)g.score++;g.phase='fb';adapt('pinball',ok);R();
+  T(()=>{if(g.round<4){g.round++;pbNextRound();}else endGame('pinball',g.score,5);},1900);
+}
+
+/* ═══════════════════════════════════════════
+   GAME 6 — WHAT'S MY NAME? (Face-Name)
+   Fix: generation counter for study timer.
+   Test phase advances through all pairs before
+   moving to next round.
+═══════════════════════════════════════════ */
+function fnNextRound(){
+  const g=S.g,p=DP.facename(S.diff.facename);
+  const gen=++g.gen;
+  g.pairs=shuffle(FACES).slice(0,p.pairs);
+  g.opts=g.pairs.map(f=>{
+    const wrong=FACES.filter(x=>x.n!==f.n).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.n);
+    return shuffle([f.n,...wrong]);
+  });
+  g.testIdx=0;g.phase='study';g.answered=null;g.lastPick=null;
+  R();
+  // Animate study bar
+  requestAnimationFrame(()=>{
+    const el=document.getElementById('fn-fill');
+    if(!el)return;
+    el.style.transition='none';el.style.width='100%';
+    requestAnimationFrame(()=>{el.style.transition=`width ${p.ms}ms linear`;el.style.width='0%';});
+  });
+  T(()=>{
+    if(!S.g||S.g.gen!==gen)return;
+    S.g.phase='test';S.g.answered=null;R();
+  },p.ms);
+}
+function rFaceName(){
+  const g=S.g,gd=GDEFS[5];
+  if(g.phase==='study'){
+    const cards=g.pairs.map(f=>`<div class="fn-pair"><div class="fn-face">${f.e}</div><div class="fn-name">${f.n}</div></div>`).join('');
+    return`${gHdr(gd)}${dots(g.round,5)}<div class="ptxt">MEMORISE THESE PAIRS · Round ${g.round+1}/5</div><div class="fn-pairs">${cards}</div><div class="fn-stubar"><div class="fn-stufill" id="fn-fill" style="width:100%"></div></div><div style="text-align:center;font-size:10px;color:#9CA3AF;font-family:monospace">Study time counting down…</div>`;
+  }
+  const cur=g.pairs[g.testIdx];
+  if(!cur)return'';
+  const opts=g.opts[g.testIdx];
+  const done=g.answered===g.testIdx;
+  const optBtns=opts.map(name=>{
+    let cls='fn-opt';
+    if(done){if(name===cur.n)cls+=' fnok';else if(name===g.lastPick)cls+=' fnerr';}
+    return`<button class="${cls}" ${done?'disabled':''} onclick="fnAnswer('${name}')">${name}</button>`;
+  }).join('');
+  const fb=done?`<div class="fb ${g.lastPick===cur.n?'fb-ok':'fb-err'}">${g.lastPick===cur.n?`✓ ${cur.n}! +30 XP`:`✗ That's ${cur.n}`}</div>`:'<div class="fb"></div>';
+  return`${gHdr(gd)}${dots(g.round,5)}<div class="ptxt">WHO IS THIS? · ${g.testIdx+1} of ${g.pairs.length}</div><div class="fn-bigface">${cur.e}</div><div class="fn-opts">${optBtns}</div>${fb}`;
+}
+function fnAnswer(name){
+  const g=S.g;
+  if(!g||g.phase!=='test'||g.answered===g.testIdx)return;
+  const cur=g.pairs[g.testIdx];
+  const ok=name===cur.n;
+  g.lastPick=name;g.answered=g.testIdx;
+  if(ok)g.score++;adapt('facename',ok);R();
+  T(()=>{
+    g.testIdx++;
+    if(g.testIdx<g.pairs.length){g.answered=null;R();}
+    else if(g.round<4){g.round++;fnNextRound();}
+    else endGame('facename',g.score,5);
+  },1100);
+}
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+R();
+</script>
+</body>
+</html>
